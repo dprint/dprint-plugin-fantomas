@@ -10,7 +10,7 @@ Wrapper around [Fantomas](https://github.com/fsprojects/fantomas) in order to us
 1. Run `dprint init`
 1. Run `dprint add fantomas`
 
-It formats _.fs_, _.fsx_, and _.fsi_ files, with _.fsi_ files parsed as signature files like the Fantomas CLI does. Unlike the Fantomas CLI, it doesn't format _.ml_ and _.mli_ files, since those are usually OCaml. Use dprint's [`"associations"`](https://dprint.dev/config/#associations) property to change this.
+It formats _.fs_, _.fsx_, and _.fsi_ files, with _.fsi_ files parsed as signature files like the Fantomas CLI does. Unlike the Fantomas CLI, it doesn't format _.ml_ and _.mli_ files, since those are usually OCaml. Use dprint's [`"associations"`](https://dprint.dev/config/#associations) property to change this, as in the [configuration example](#configuration).
 
 Like the Fantomas CLI, it leaves a file as it was when the formatted code would no longer be valid F#.
 
@@ -23,7 +23,9 @@ Specify a "fantomas" configuration property in _dprint.json_ if desired:
   // etc...
   "fantomas": {
     "lineWidth": 100,
-    "multilineBracketStyle": "stroustrup"
+    "multilineBracketStyle": "stroustrup",
+    // also format .ml and .mli files
+    "associations": ["**/*.ml", "**/*.mli"]
   }
 }
 ```
