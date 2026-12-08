@@ -25,7 +25,7 @@ Specify a "fantomas" configuration property in _dprint.json_ if desired:
     "lineWidth": 100,
     "multilineBracketStyle": "stroustrup",
     // also format .ml and .mli files
-    "associations": ["**/*.ml", "**/*.mli"]
+    "associations": ["**/*.{ml,mli}"]
   }
 }
 ```
