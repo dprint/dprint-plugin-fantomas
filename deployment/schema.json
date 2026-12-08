@@ -1,0 +1,523 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://plugins.dprint.dev/dprint/dprint-plugin-fantomas/0.0.0/schema.json",
+  "type": "object",
+  "x-playground": {
+    "input": [
+      "module Inventory",
+      "",
+      "open System",
+      "",
+      "type Item={Name:string;Price:decimal;Quantity:int}",
+      "",
+      "type Warehouse()=",
+      "  let items=ResizeArray<Item>()",
+      "  member this.Add(item:Item)=",
+      "    if item.Quantity<0 then invalidArg (nameof item) \"Quantity can't be negative\"",
+      "    items.Add item",
+      "  member this.TotalValue=items|>Seq.sumBy(fun i->i.Price*decimal i.Quantity)",
+      "",
+      "let lowStock threshold (items:Item seq)=",
+      "    items |> Seq.filter(fun i->i.Quantity<threshold) |> Seq.sortBy(fun i->i.Name) |> Seq.map(fun i->sprintf \"%s (%d left)\" i.Name i.Quantity)",
+      "",
+      "let describe=function",
+      "  | {Quantity=0} -> \"sold out\"",
+      "  | {Quantity=q} when q<5 -> \"low\"",
+      "  | _ -> \"in stock\""
+    ]
+  },
+  "x-sections": [
+    {
+      "title": "General",
+      "description": "The width, indentation, and newlines of all the code.",
+      "properties": [
+        "lineWidth",
+        "indentWidth",
+        "newLineKind",
+        "insertFinalNewline"
+      ]
+    },
+    {
+      "title": "Spacing",
+      "description": "The spaces around parentheses, colons, commas, and semicolons.",
+      "properties": [
+        "spaceBeforeParameter",
+        "spaceBeforeLowercaseInvocation",
+        "spaceBeforeUppercaseInvocation",
+        "spaceBeforeClassConstructor",
+        "spaceBeforeMember",
+        "spaceBeforeColon",
+        "spaceAfterComma",
+        "spaceBeforeSemicolon",
+        "spaceAfterSemicolon",
+        "spaceAroundDelimiter"
+      ]
+    },
+    {
+      "title": "Maximum widths",
+      "description": "When expressions, records, arrays, lists, and bindings stay on one line, and how brackets that span lines are formatted.",
+      "properties": [
+        "maxIfThenShortWidth",
+        "maxIfThenElseShortWidth",
+        "maxInfixOperatorExpression",
+        "maxRecordWidth",
+        "maxRecordNumberOfItems",
+        "recordMultilineFormatter",
+        "maxArrayOrListWidth",
+        "maxArrayOrListNumberOfItems",
+        "arrayOrListMultilineFormatter",
+        "maxValueBindingWidth",
+        "maxFunctionBindingWidth",
+        "multilineBracketStyle",
+        "newlineBeforeMultilineComputationExpression"
+      ]
+    },
+    {
+      "title": "G-Research style",
+      "description": "Settings for the [G-Research style guide](https://github.com/G-Research/fsharp-formatting-conventions). It recommends turning on all of them.",
+      "properties": [
+        "newlineBetweenTypeDefinitionAndMembers",
+        "alignFunctionSignatureToIndentation",
+        "alternativeLongMemberDefinitions",
+        "multiLineLambdaClosingNewline",
+        "experimentalKeepIndentInBranch",
+        "barBeforeDiscriminatedUnionDeclaration"
+      ]
+    },
+    {
+      "title": "Other",
+      "description": "Blank lines and the Elmish style.",
+      "properties": [
+        "blankLinesAroundNestedMultilineExpressions",
+        "keepMaxNumberOfBlankLines",
+        "experimentalElmish"
+      ]
+    }
+  ],
+  "properties": {
+    "lineWidth": {
+      "description": "The column where Fantomas breaks F# constructs into new lines. Fantomas' `max_line_length`.",
+      "default": 120,
+      "type": "integer",
+      "minimum": 1
+    },
+    "indentWidth": {
+      "description": "The number of spaces for an indent. Fantomas' `indent_size`.",
+      "default": 4,
+      "type": "integer",
+      "minimum": 1
+    },
+    "newLineKind": {
+      "description": "The kind of newline to use.",
+      "default": "auto",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "auto",
+          "description": "For each file, uses the newline kind found at the end of the last line."
+        },
+        {
+          "const": "crlf",
+          "description": "Uses carriage return, line feed."
+        },
+        {
+          "const": "lf",
+          "description": "Uses line feed."
+        },
+        {
+          "const": "system",
+          "description": "Uses line feed, because the plugin is unable to see the system standard."
+        }
+      ]
+    },
+    "insertFinalNewline": {
+      "description": "Adds a newline at the end of the file.",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let a = 42"
+        ]
+      }
+    },
+    "spaceBeforeParameter": {
+      "description": "Adds a space after the name of a function and before the opening parenthesis of the first parameter. This affects function definitions.",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let value (a: int) = x",
+          "let DumpTrace() = ()"
+        ]
+      }
+    },
+    "spaceBeforeLowercaseInvocation": {
+      "description": "Adds a space after the name of a lowercase function and before the opening parenthesis of the first argument. This affects function invocations in expressions and patterns. Only the name right before the parenthesis decides whether this or `spaceBeforeUppercaseInvocation` applies, and neither applies unless what's called is a plain dotted name.",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "value (a, b)",
+          "startTimer ()",
+          "",
+          "match x with",
+          "| value (a, b) -> ()"
+        ]
+      }
+    },
+    "spaceBeforeUppercaseInvocation": {
+      "description": "Adds a space after the name of an uppercase function and before the opening parenthesis of the first argument. This affects function invocations in expressions and patterns. Only the name right before the parenthesis decides whether this or `spaceBeforeLowercaseInvocation` applies, and neither applies unless what's called is a plain dotted name.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "Value(a, b)",
+          "person.ToString()",
+          "",
+          "match x with",
+          "| Value(a, b) -> ()"
+        ]
+      }
+    },
+    "spaceBeforeClassConstructor": {
+      "description": "Adds a space after a type name and before the class constructor.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "type Person() =",
+          "    class",
+          "    end"
+        ]
+      }
+    },
+    "spaceBeforeMember": {
+      "description": "Adds a space after a member name and before the opening parenthesis of the first parameter.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "type Person() =",
+          "    member this.Walk(distance: int) = ()",
+          "    member this.Sleep() = ignore",
+          "    member __.singAlong() = ()"
+        ]
+      }
+    },
+    "spaceBeforeColon": {
+      "description": "Adds a space before `:`. Not every `:` is affected.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "type Point = { x: int; y: int }",
+          "let myValue: int = 42",
+          "let update (msg: Msg) (model: Model) : Model = model"
+        ]
+      }
+    },
+    "spaceAfterComma": {
+      "description": "Adds a space after `,` in tuples.",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "myValue.SomeFunction(foo, bar, somethingElse)",
+          "(a, b, c)"
+        ]
+      }
+    },
+    "spaceBeforeSemicolon": {
+      "description": "Adds a space before `;` in records, arrays, lists, etc.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let a = [ 1; 2; 3 ]",
+          "let b = [| foo; bar |]",
+          "type C = { X: int; Y: int }"
+        ]
+      }
+    },
+    "spaceAfterSemicolon": {
+      "description": "Adds a space after `;` in records, arrays, lists, etc.",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let a = [ 1; 2; 3 ]",
+          "let b = [| foo; bar |]",
+          "type C = { X: int; Y: int }"
+        ]
+      }
+    },
+    "spaceAroundDelimiter": {
+      "description": "Adds a space inside delimiters like `[`, `[|` and `{`.",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let a = [ 1; 2; 3 ]",
+          "let b = [| 4; 5; 6 |]"
+        ]
+      }
+    },
+    "maxIfThenShortWidth": {
+      "description": "The maximum width of an if/then expression without an else for it to stay on one line.",
+      "default": 0,
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxIfThenElseShortWidth": {
+      "description": "The maximum width of an if/then/else expression for it to stay on one line.",
+      "default": 60,
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxInfixOperatorExpression": {
+      "description": "The maximum width of an infix expression for it to stay on one line.",
+      "default": 80,
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxRecordWidth": {
+      "description": "The maximum width of a record for it to stay on one line. Only used when `recordMultilineFormatter` is `characterWidth`.",
+      "default": 40,
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxRecordNumberOfItems": {
+      "description": "The maximum number of fields of a record for it to stay on one line. Only used when `recordMultilineFormatter` is `numberOfItems`.",
+      "default": 1,
+      "type": "integer",
+      "minimum": 0
+    },
+    "recordMultilineFormatter": {
+      "description": "What decides whether a record goes on multiple lines. Records still go on multiple lines when they don't fit in `lineWidth`.",
+      "default": "characterWidth",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "characterWidth",
+          "description": "Goes on multiple lines when it's wider than its maximum width."
+        },
+        {
+          "const": "numberOfItems",
+          "description": "Goes on multiple lines when it has more than its maximum number of items."
+        }
+      ],
+      "x-example": {
+        "input": [
+          "type R = { x: int }",
+          "type S = { x: int; y: string }",
+          "let myRecord = { r = 3 }",
+          "let myRecord' = { r with x = 3; y = \"hello\" }"
+        ]
+      }
+    },
+    "maxArrayOrListWidth": {
+      "description": "The maximum width of an array or list for it to stay on one line. Only used when `arrayOrListMultilineFormatter` is `characterWidth`.",
+      "default": 80,
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxArrayOrListNumberOfItems": {
+      "description": "The maximum number of items in an array or list for it to stay on one line. Only used when `arrayOrListMultilineFormatter` is `numberOfItems`.",
+      "default": 1,
+      "type": "integer",
+      "minimum": 0
+    },
+    "arrayOrListMultilineFormatter": {
+      "description": "What decides whether an array or list goes on multiple lines. They still go on multiple lines when they don't fit in `lineWidth`.",
+      "default": "characterWidth",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "characterWidth",
+          "description": "Goes on multiple lines when it's wider than its maximum width."
+        },
+        {
+          "const": "numberOfItems",
+          "description": "Goes on multiple lines when it has more than its maximum number of items."
+        }
+      ],
+      "x-example": {
+        "input": [
+          "let myArray = [| one; two; three |]"
+        ]
+      }
+    },
+    "maxValueBindingWidth": {
+      "description": "The maximum width of a `let` or member value binding for it to stay on one line. The width is of the pattern and the expression, not the keywords.",
+      "default": 80,
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxFunctionBindingWidth": {
+      "description": "The maximum width of the expression of a function or member binding for it to stay on one line.",
+      "default": 40,
+      "type": "integer",
+      "minimum": 0
+    },
+    "multilineBracketStyle": {
+      "description": "How brackets of records, arrays and lists that span multiple lines are formatted.",
+      "default": "aligned",
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "cramped",
+          "description": "Puts the first item on the line of the opening bracket and the closing bracket after the last item."
+        },
+        {
+          "const": "aligned",
+          "description": "Puts the brackets on their own lines, aligned with each other."
+        },
+        {
+          "const": "stroustrup",
+          "description": "Puts the opening bracket at the end of the line before and the closing bracket on its own line."
+        }
+      ],
+      "x-example": {
+        "input": [
+          "let myRecord =",
+          "    { Level = 1",
+          "      Progress = \"foo\"",
+          "      Bar = \"bar\"",
+          "      Street = \"Bakerstreet\"",
+          "      Number = 42 }",
+          "",
+          "type Range =",
+          "    { From: float",
+          "      To: float",
+          "      FileName: string }"
+        ]
+      }
+    },
+    "newlineBeforeMultilineComputationExpression": {
+      "description": "Adds a newline before a computation expression that spans multiple lines.",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let something =",
+          "    task {",
+          "        let! thing = otherThing ()",
+          "        return 5",
+          "    }"
+        ]
+      }
+    },
+    "newlineBetweenTypeDefinitionAndMembers": {
+      "description": "Adds a blank line between a type definition and its first member.",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "type Range =",
+          "    { From: float",
+          "      To: float }",
+          "    member this.Length = this.To - this.From"
+        ]
+      }
+    },
+    "alignFunctionSignatureToIndentation": {
+      "description": "When a function signature is wider than `lineWidth`, also puts the equals sign and return type on their own lines.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "[<FunctionName(\"FormatCode\")>]",
+          "let run ([<HttpTrigger(AuthorizationLevel.Anonymous, \"get\", \"post\", Route = \"{*any}\")>] req: HttpRequest) (log: ILogger) : HttpResponse =",
+          "    Http.main CodeFormatter.GetVersion format FormatConfig.FormatConfig.Default log req"
+        ]
+      }
+    },
+    "alternativeLongMemberDefinitions": {
+      "description": "An alternative way to format long member and constructor definitions, which mostly differs in where the equals sign and return type go.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "type D() =",
+          "    member _.LongMethodWithLotsOfParameters(aVeryLongParam: AVeryLongTypeThatYouNeedToUse, aSecondVeryLongParam: AVeryLongTypeThatYouNeedToUse, aThirdVeryLongParam: AVeryLongTypeThatYouNeedToUse) : ReturnType =",
+          "        42"
+        ]
+      }
+    },
+    "multiLineLambdaClosingNewline": {
+      "description": "Puts the closing parenthesis of a multiline lambda argument on the next line.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let printListWithOffset a list1 =",
+          "    List.iter",
+          "        (fun { ItemOne = a } ->",
+          "            // print",
+          "            printfn \"%s\" a)",
+          "        list1"
+        ]
+      }
+    },
+    "experimentalKeepIndentInBranch": {
+      "description": "Keeps the last branch of a match or if/then/else expression at the indentation of the whole expression, when it already was. Experimental.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let main argv =",
+          "    let args = parse argv",
+          "    if args.DryRun = RunMode.Dry then",
+          "        printfn \"Would execute actions\"",
+          "        0",
+          "    else",
+          "    let output = Library.execute args",
+          "    0"
+        ]
+      }
+    },
+    "barBeforeDiscriminatedUnionDeclaration": {
+      "description": "Always adds a `|` before each case of a discriminated union declaration. Otherwise it's left out of short single-case unions.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "type MyDU = Short of int"
+        ]
+      }
+    },
+    "blankLinesAroundNestedMultilineExpressions": {
+      "description": "Surrounds nested multiline expressions with blank lines. Existing blank lines are kept.",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let topLevelFunction () =",
+          "    printfn \"Something to print\"",
+          "    try",
+          "        nothing ()",
+          "    with ex ->",
+          "        splash ()",
+          "    ()"
+        ]
+      }
+    },
+    "keepMaxNumberOfBlankLines": {
+      "description": "The maximum number of consecutive blank lines to keep from the input. It doesn't limit the blank lines Fantomas adds.",
+      "default": 100,
+      "type": "integer",
+      "minimum": 0
+    },
+    "experimentalElmish": {
+      "description": "Applies the stroustrup bracket style to the last one or two array or list arguments of a function application. Always on when `multilineBracketStyle` is `stroustrup`.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "let singleList =",
+          "    Html.div [ Html.h1 [ str \"Some title\" ]; Html.ul [ for p in model.Points do Html.li [ str $\"%i{p.X}, %i{p.Y}\" ] ] ]"
+        ]
+      }
+    }
+  }
+}

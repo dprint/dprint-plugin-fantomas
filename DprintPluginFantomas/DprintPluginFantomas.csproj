@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Dprint.Plugins.Fantomas</RootNamespace>
+    <AssemblyName>dprint-plugin-fantomas</AssemblyName>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Version>0.0.1</Version>
+    <Authors>David Sherret</Authors>
+    <Company>Dprint Code Formatting</Company>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IlcLlvmVersion>10.0.0-rc.1.26357.1</IlcLlvmVersion>
+  </PropertyGroup>
+
+  <!-- Compiles to a Wasm module with NativeAOT-LLVM when publishing with `-r wasi-wasm` -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'wasi-wasm'">
+    <NativeLib>Shared</NativeLib>
+    <PublishTrimmed>true</PublishTrimmed>
+    <SelfContained>true</SelfContained>
+    <UseAppHost>false</UseAppHost>
+    <MSBuildEnableWorkloadResolver>false</MSBuildEnableWorkloadResolver>
+    <!-- link a core Wasm module instead of a component because dprint calls the module's exports directly -->
+    <LinkerFlavor>lld</LinkerFlavor>
+    <!-- otherwise the module includes DWARF debug info, which is over half its size. Stack traces in
+         error messages don't use it. -->
+    <DebugType>none</DebugType>
+    <!-- Fantomas and FSharp.Core produce many trim warnings for code that the plugin doesn't use -->
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <!-- otherwise reading XML links in an HTTP client, which imports functions dprint doesn't provide -->
+    <XmlResolverIsNetworkingEnabledByDefault>false</XmlResolverIsNetworkingEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../LICENSE" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Fantomas.Core" Version="8.1.3" />
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'wasi-wasm'">
+    <PackageReference Include="Microsoft.DotNet.ILCompiler.LLVM" Version="$(IlcLlvmVersion)" />
+    <PackageReference Include="runtime.$(NETCoreSdkPortableRuntimeIdentifier).Microsoft.DotNet.ILCompiler.LLVM" Version="$(IlcLlvmVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Fantomas' public API formats each combination of conditional defines with Async.Parallel,
+         which needs threads the Wasm module doesn't have, so this uses the internal functions
+         underneath it -->
+    <Publicize Include="Fantomas.Core" />
+  </ItemGroup>
+
+  <!-- The compiler targets WASI preview 2 by default, but dprint provides preview 1 -->
+  <Target Name="UseWasiPreview1" BeforeTargets="SetupProperties" Condition="'$(RuntimeIdentifier)' == 'wasi-wasm'">
+    <PropertyGroup>
+      <IlcLlvmTarget>wasm32-wasip1</IlcLlvmTarget>
+    </PropertyGroup>
+  </Target>
+
+  <!-- Compiles a copy of Fantomas.FCS with its lexer table initializers split into small methods,
+       because wasmtime takes over twenty minutes to compile them as they are (see
+       tools/SplitArrayInitializers) -->
+  <Target Name="SplitFantomasArrayInitializers" AfterTargets="_ComputeIlcCompileInputs" Condition="'$(RuntimeIdentifier)' == 'wasi-wasm'">
+    <PropertyGroup>
+      <_SplitOutputPath>$(IntermediateOutputPath)split/Fantomas.FCS.dll</_SplitOutputPath>
+    </PropertyGroup>
+    <ItemGroup>
+      <_FantomasFcsReference Include="@(IlcReference)" Condition="'%(Filename)' == 'Fantomas.FCS'" />
+    </ItemGroup>
+    <Error Condition="'@(_FantomasFcsReference)' == ''" Text="Could not find Fantomas.FCS in the compiler's references." />
+    <MSBuild Projects="../tools/SplitArrayInitializers/SplitArrayInitializers.csproj" Targets="Build" Properties="Configuration=Release" RemoveProperties="RuntimeIdentifier;SelfContained;PublishTrimmed;_IsPublishing">
+      <Output TaskParameter="TargetOutputs" ItemName="_SplitTool" />
+    </MSBuild>
+    <MakeDir Directories="$(IntermediateOutputPath)split" />
+    <Exec Command="dotnet exec &quot;@(_SplitTool)&quot; &quot;@(_FantomasFcsReference)&quot; &quot;$(_SplitOutputPath)&quot;" />
+    <ItemGroup>
+      <IlcReference Remove="@(_FantomasFcsReference)" />
+      <IlcReference Include="$(_SplitOutputPath)" />
+    </ItemGroup>
+  </Target>
+</Project>
