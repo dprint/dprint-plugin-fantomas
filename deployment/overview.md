@@ -2,7 +2,7 @@ Wrapper plugin that formats F# code via [Fantomas](https://github.com/fsprojects
 
 Formats .fs, .fsx, and .fsi files, with .fsi files parsed as signature files like the Fantomas CLI does. Unlike the Fantomas CLI, it doesn't format .ml and .mli files by default, since those are usually OCaml. Add them with `"associations"`, as in the example below.
 
-## Install and Setup
+## Install and setup
 
 In your project's directory with a dprint.json file, run:
 
@@ -12,7 +12,7 @@ dprint add fantomas
 
 This will update your config file to have an entry for the plugin. Then optionally specify a `"fantomas"` property to add configuration:
 
-```json
+```jsonc
 {
   "fantomas": {
     // fantomas's config goes here
