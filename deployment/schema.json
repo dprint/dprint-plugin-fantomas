@@ -2,6 +2,25 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://plugins.dprint.dev/dprint/dprint-plugin-fantomas/0.0.0/schema.json",
   "type": "object",
+  "x-plugin": {
+    "displayName": "dprint-plugin-fantomas",
+    "description": "F# code formatter (Fantomas).",
+    "keywords": [
+      "f#",
+      "fsharp",
+      "dotnet",
+      ".net",
+      "fantomas"
+    ],
+    "configKey": "fantomas",
+    "fileExtensions": [
+      "fs",
+      "fsi",
+      "fsx"
+    ],
+    "configExcludes": []
+  },
+  "x-overview": "Wrapper plugin that formats F# code via [Fantomas](https://github.com/fsprojects/fantomas).\n\nFormats .fs, .fsx, and .fsi files, with .fsi files parsed as signature files like the Fantomas CLI does. Unlike the Fantomas CLI, it doesn't format .ml and .mli files by default, since those are usually OCaml. Add them with `\"associations\"`, as in the example below.\n\n## Install and Setup\n\nIn your project's directory with a dprint.json file, run:\n\n```shellsession\ndprint add fantomas\n```\n\nThis will update your config file to have an entry for the plugin. Then optionally specify a `\"fantomas\"` property to add configuration:\n\n```json\n{\n  \"fantomas\": {\n    // fantomas's config goes here\n    // ex. also format .ml and .mli files\n    \"associations\": [\"**/*.{ml,mli}\"]\n  },\n  \"plugins\": [\n    \"npm:@dprint/fantomas@x.x.x\"\n  ]\n}\n```\n",
   "x-playground": {
     "input": [
       "module Inventory",
