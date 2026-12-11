@@ -2,6 +2,24 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://plugins.dprint.dev/dprint/dprint-plugin-fantomas/0.0.0/schema.json",
   "type": "object",
+  "x-plugin": {
+    "displayName": "dprint-plugin-fantomas",
+    "description": "F# code formatter (Fantomas).",
+    "keywords": [
+      "f#",
+      "fsharp",
+      "dotnet",
+      ".net",
+      "fantomas"
+    ],
+    "configKey": "fantomas",
+    "fileExtensions": [
+      "fs",
+      "fsi",
+      "fsx"
+    ],
+    "configExcludes": []
+  },
   "x-playground": {
     "input": [
       "module Inventory",
