@@ -70,6 +70,10 @@
       <_FantomasFcsReference Include="@(IlcReference)" Condition="'%(Filename)' == 'Fantomas.FCS'" />
     </ItemGroup>
     <Error Condition="'@(_FantomasFcsReference)' == ''" Text="Could not find Fantomas.FCS in the compiler's references." />
+    <!-- Restoring this project doesn't restore the tool, which isn't one of its references. The
+         restore gets its own evaluation (a new MSBuildRestoreSessionId, like `-restore` does), so
+         the build after it sees the restored packages. -->
+    <MSBuild Projects="../tools/SplitArrayInitializers/SplitArrayInitializers.csproj" Targets="Restore" Properties="Configuration=Release;MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" RemoveProperties="RuntimeIdentifier;SelfContained;PublishTrimmed;_IsPublishing" />
     <MSBuild Projects="../tools/SplitArrayInitializers/SplitArrayInitializers.csproj" Targets="Build" Properties="Configuration=Release" RemoveProperties="RuntimeIdentifier;SelfContained;PublishTrimmed;_IsPublishing">
       <Output TaskParameter="TargetOutputs" ItemName="_SplitTool" />
     </MSBuild>
