@@ -65,12 +65,18 @@
   <Target Name="SplitFantomasArrayInitializers" AfterTargets="_ComputeIlcCompileInputs" Condition="'$(RuntimeIdentifier)' == 'wasi-wasm'">
     <PropertyGroup>
       <_SplitOutputPath>$(IntermediateOutputPath)split/Fantomas.FCS.dll</_SplitOutputPath>
+      <_SplitToolProject>../tools/SplitArrayInitializers/SplitArrayInitializers.csproj</_SplitToolProject>
+      <_SplitToolRemoveProperties>RuntimeIdentifier;SelfContained;PublishTrimmed;_IsPublishing</_SplitToolRemoveProperties>
     </PropertyGroup>
     <ItemGroup>
       <_FantomasFcsReference Include="@(IlcReference)" Condition="'%(Filename)' == 'Fantomas.FCS'" />
     </ItemGroup>
     <Error Condition="'@(_FantomasFcsReference)' == ''" Text="Could not find Fantomas.FCS in the compiler's references." />
-    <MSBuild Projects="../tools/SplitArrayInitializers/SplitArrayInitializers.csproj" Targets="Build" Properties="Configuration=Release" RemoveProperties="RuntimeIdentifier;SelfContained;PublishTrimmed;_IsPublishing">
+    <!-- Restoring this project doesn't restore the tool, which isn't one of its references. The
+         restore gets its own evaluation (a new MSBuildRestoreSessionId, like `-restore` does), so
+         the build after it sees the restored packages. -->
+    <MSBuild Projects="$(_SplitToolProject)" Targets="Restore" Properties="Configuration=Release;MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" RemoveProperties="$(_SplitToolRemoveProperties)" />
+    <MSBuild Projects="$(_SplitToolProject)" Targets="Build" Properties="Configuration=Release" RemoveProperties="$(_SplitToolRemoveProperties)">
       <Output TaskParameter="TargetOutputs" ItemName="_SplitTool" />
     </MSBuild>
     <MakeDir Directories="$(IntermediateOutputPath)split" />
